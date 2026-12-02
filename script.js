@@ -127,11 +127,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById('booking-modal');
     const closeBtn = document.querySelector('.booking-modal-close');
     const openBtns = document.querySelectorAll('.open-booking-modal');
+    const widget = document.getElementById('bodylink-widget');
+    const planningSlot = document.getElementById('planning-aqua-widget-slot');
+    const modalSlot = document.getElementById('booking-modal-widget-slot');
 
     if (!modal) return;
 
     function openModal(e) {
         if (e) e.preventDefault();
+        if (widget && modalSlot && planningSlot && widget.parentElement === planningSlot) {
+            planningSlot.style.minHeight = `${planningSlot.offsetHeight}px`;
+            modalSlot.appendChild(widget);
+        }
         modal.classList.add('show');
         document.body.style.overflow = 'hidden';
     }
@@ -139,6 +146,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeModal() {
         modal.classList.remove('show');
         document.body.style.overflow = '';
+        if (widget && planningSlot && modalSlot && widget.parentElement === modalSlot) {
+            planningSlot.appendChild(widget);
+            planningSlot.style.minHeight = '';
+        }
     }
 
     openBtns.forEach(btn => {
@@ -154,47 +165,69 @@ document.addEventListener('DOMContentLoaded', () => {
             closeModal();
         }
     });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('show')) {
+            closeModal();
+        }
+    });
 });
 
-// Image Modal Logic for Planning
+// Isolated BodyLink Widget Iframes (allows multiple BodyLink calendar widgets on the same page)
 document.addEventListener('DOMContentLoaded', () => {
-    const imgModal = document.getElementById('image-modal');
-    const imgTriggers = document.querySelectorAll('.planning-img-trigger');
-    const imgModalTarget = document.getElementById('img-modal-target');
-    const closeImgModal = document.querySelector('.image-modal-close');
+    const bodylinkIframes = Array.from(document.querySelectorAll('iframe.bodylink-iframe'));
+    if (bodylinkIframes.length === 0) return;
 
-    if (imgModal && imgTriggers.length > 0) {
-        const openImage = (e) => {
-            if (e) e.preventDefault();
-            
-            let src = '';
-            if (e.currentTarget.tagName === 'IMG') {
-                src = e.currentTarget.src;
-            } else if (e.currentTarget.dataset.imgSrc) {
-                src = e.currentTarget.dataset.imgSrc;
-            }
-            
-            if (src) {
-                imgModalTarget.src = src;
-                imgModal.style.display = "block";
-                document.body.style.overflow = 'hidden';
-            }
-        };
+    const targetOrigin = window.location.origin === 'null' ? '*' : window.location.origin;
+    const returnUrl = window.location.href.split('?')[0].split('#')[0];
 
-        const closeImage = () => {
-            imgModal.style.display = "none";
-            document.body.style.overflow = '';
-            imgModalTarget.src = '';
-        };
+    window.addEventListener('message', (event) => {
+        const frame = bodylinkIframes.find((iframe) => iframe.contentWindow === event.source);
+        if (!frame || !event.data || typeof event.data !== 'object') return;
 
-        imgTriggers.forEach(trigger => trigger.addEventListener('click', openImage));
-        
-        if (closeImgModal) closeImgModal.addEventListener('click', closeImage);
-        
-        window.addEventListener('click', (e) => {
-            if (e.target === imgModal) {
-                closeImage();
+        if (event.data.type === 'BODYLINK_READY') {
+            frame.contentWindow.postMessage({
+                type: 'BODYLINK_INIT',
+                context: frame.dataset.context,
+                returnUrl
+            }, targetOrigin);
+        } else if (event.data.type === 'BODYLINK_HEIGHT' && typeof event.data.height === 'number' && event.data.height > 0) {
+            frame.style.height = `${Math.ceil(event.data.height)}px`;
+        } else if (event.data.type === 'BODYLINK_REDIRECT' && typeof event.data.returnUrl === 'string') {
+            try {
+                const parsed = new URL(event.data.returnUrl, window.location.href);
+                if (parsed.origin === window.location.origin) {
+                    window.location.href = parsed.href;
+                }
+            } catch (_) {
+                // Ignore invalid redirect URLs
             }
-        });
-    }
+        }
+    });
+
+    bodylinkIframes.forEach((frame) => {
+        const publicKey = frame.dataset.publicKey;
+        const widgetKey = frame.dataset.widgetKey;
+        if (!publicKey || !widgetKey) return;
+
+        const escapeAttr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        frame.srcdoc = [
+            '<!DOCTYPE html>',
+            '<html lang="fr">',
+            '<head>',
+            '<meta charset="UTF-8">',
+            '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+            '<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">',
+            '<style>',
+            'html, body { margin: 0; padding: 0; background: #ffffff; font-family: "Poppins", sans-serif; overflow-x: hidden; }',
+            '#bodylink-widget { width: 100%; }',
+            '</style>',
+            '</head>',
+            '<body>',
+            `<div id="bodylink-widget" class="bodylink-widget" data-widget-key="${escapeAttr(widgetKey)}"></div>`,
+            `<script src="https://cdn.bodylink.fr/widget.js" data-public-key="${escapeAttr(publicKey)}"><\/script>`,
+            '</body>',
+            '</html>'
+        ].join('');
+    });
 });

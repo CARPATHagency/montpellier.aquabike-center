@@ -23,6 +23,8 @@
     <link rel="stylesheet" href="style.css">
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- BodyLink Widget Script -->
+    <script src="https://cdn.bodylink.fr/widget.js" data-public-key="pk_chain_mOfqxObJk7Sjj4FT7bbJ3s7vHX2H0O" defer fetchpriority="low"></script>
 </head>
 
 <body>
@@ -221,24 +223,24 @@
                 <p class="section-desc">Retrouvez ci-dessous l'ensemble de nos créneaux pour organiser vos séances.</p>
             </div>
             
-            <div class="planning-container text-center fade-in-up">
-                <div class="mb-5">
-                    <h3 style="color: var(--clr-ocean-blue); margin-bottom: 1rem;">Planning Activités Aqua</h3>
-                    <img src="Photos/planning-activites-aqua.png" alt="Planning Activités Aqua" class="planning-image planning-img-trigger">
-                    <div class="mt-2">
-                        <button class="btn btn-outline planning-img-trigger" data-img-src="Photos/planning-activites-aqua.png">
-                            <i class="fa-solid fa-expand"></i> Agrandir
-                        </button>
+            <div class="planning-container text-center">
+                <div class="planning-block mb-5">
+                    <h3 class="planning-subtitle">Planning Activités Aqua</h3>
+                    <div id="planning-aqua-widget-slot" class="planning-widget-wrapper">
+                        <div id="bodylink-widget" class="bodylink-widget" data-widget-key="wk_jphJCDZz6pZsqM28" data-context="BG_f6LelaKN4MhnodUocA8kBiRGQOyxAhaxd1WiGVVGSYlEm"></div>
                     </div>
                 </div>
                 
-                <div class="mt-5">
-                    <h3 style="color: var(--clr-ocean-blue); margin-bottom: 1rem;">Planning SPA</h3>
-                    <img src="Photos/planning-spa.png" alt="Planning SPA" class="planning-image planning-img-trigger">
-                    <div class="mt-2">
-                        <button class="btn btn-outline planning-img-trigger" data-img-src="Photos/planning-spa.png">
-                            <i class="fa-solid fa-expand"></i> Agrandir
-                        </button>
+                <div class="planning-block mt-5">
+                    <h3 class="planning-subtitle">Planning SPA</h3>
+                    <div id="planning-spa-widget-slot" class="planning-widget-wrapper">
+                        <iframe
+                            id="planning-spa-widget-frame"
+                            class="bodylink-iframe"
+                            title="Planning SPA"
+                            data-public-key="pk_chain_mOfqxObJk7Sjj4FT7bbJ3s7vHX2H0O"
+                            data-widget-key="wk_jphJCDZz6pZsqM28"
+                            data-context="BHwLH2cUO5b8f3IiucxhZxqaJvkmvAcsjvZ9Om7GpFKyYbYC"></iframe>
                     </div>
                 </div>
             </div>
@@ -553,15 +555,8 @@
     <div id="booking-modal" class="booking-modal">
         <div class="booking-modal-content">
             <button class="booking-modal-close" aria-label="Fermer">&times;</button>
-            <div id="bodylink-widget" class="bodylink-widget" data-widget-key="wk_jphJCDZz6pZsqM28" data-context="BG_f6LelaKN4MhnodUocA8kBiRGQOyxAhaxd1WiGVVGSYlEm"></div>
-            <script src="https://cdn.bodylink.fr/widget.js" data-public-key="pk_chain_mOfqxObJk7Sjj4FT7bbJ3s7vHX2H0O"></script>
+            <div id="booking-modal-widget-slot"></div>
         </div>
-    </div>
-    
-    <!-- Modal Image Planning -->
-    <div id="image-modal" class="image-modal">
-        <span class="image-modal-close">&times;</span>
-        <img class="image-modal-content" id="img-modal-target">
     </div>
 
     <script src="script.js"></script>
